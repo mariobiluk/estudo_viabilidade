@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudo de Viabilidade: Plataforma de Flashcards Personalizados</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Estilos base e animações */
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        .fade-in { animation: fadeIn 0.8s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Containers rigorosos para gráficos conforme exigência */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px; /* Altura base */
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 350px; }
+        }
+
+        /* Classes utilitárias personalizadas */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .nav-link { transition: color 0.2s; }
+        .nav-link:hover { color: #0d9488; } /* Teal 600 */
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            light: '#f0fdfa', /* Teal 50 */
+                            DEFAULT: '#0d9488', /* Teal 600 */
+                            dark: '#0f766e', /* Teal 700 */
+                            accent: '#f59e0b', /* Amber 500 - Para destaques */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chosen Palette: Warm Neutrals (Slate/Gray) with Teal (Trust/Academic) and Amber (Energy/Action) accents -->
+    <!-- Application Structure Plan: A linear dashboard flow. 1. Executive Summary (The Idea). 2. Market Size (The Opportunity). 3. Demand Validation (Why it works). 4. Competitors (The Gap). 5. Monetization (The Business). This structure logically guides the user from understanding the macro environment to the specific business model viability. -->
+    <!-- Visualization & Content Choices: 
+         - Market Size -> Goal: Inform -> Doughnut Chart (Chart.js) -> Shows proportion of ENEM vs Uni students.
+         - Demand/Trends -> Goal: Compare -> Bar Chart (Chart.js) -> Compares study method effectiveness/popularity to justify flashcards.
+         - Competitors -> Goal: Relationships/Compare -> Radar Chart (Chart.js) -> Best way to compare multi-variable features (UX, Physical, Customization) against competitors like Anki and Quizlet. NO SVG used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-brand-light selection:text-brand-dark">
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-50 glass-panel shadow-sm">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <span class="font-bold text-xl tracking-tight text-brand-dark">✦ FlashCard<span class="text-slate-800">Market</span></span>
+                <div class="hidden md:flex space-x-6 text-sm font-medium text-slate-600">
+                    <a href="#resumo" class="nav-link">Resumo Executivo</a>
+                    <a href="#mercado" class="nav-link">Tamanho do Mercado</a>
+                    <a href="#demanda" class="nav-link">Validação de Demanda</a>
+                    <a href="#concorrencia" class="nav-link">Análise de Concorrentes</a>
+                    <a href="#monetizacao" class="nav-link">Modelo de Negócio</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero / Resumo Executivo -->
+    <header id="resumo" class="pt-28 pb-16 px-4 md:pt-36 md:pb-24">
+        <div class="max-w-4xl mx-auto text-center fade-in">
+            <div class="inline-block px-3 py-1 mb-4 text-xs font-semibold tracking-wider text-brand-dark uppercase bg-brand-light rounded-full border border-teal-200">
+                Relatório de Viabilidade
+            </div>
+            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-6 text-slate-900">
+                Plataforma de Flashcards <span class="text-brand">Personalizados (Físico & Digital)</span>
+            </h1>
+            <p class="text-lg md:text-xl text-slate-600 mb-8 leading-relaxed">
+                Análise de mercado, demanda e concorrência para um sistema inovador de flashcards voltado para universitários e vestibulandos no Brasil, combinando tecnologia digital com a estética e tangibilidade do produto físico.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4 text-sm">
+                <span class="px-4 py-2 bg-white rounded-lg shadow-sm border border-slate-200">📍 <b>Escopo:</b> Brasil</span>
+                <span class="px-4 py-2 bg-white rounded-lg shadow-sm border border-slate-200">🎯 <b>Público:</b> ENEM, Vestibulares, Universitários</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 space-y-24 pb-24">
+
+        <!-- Seção: Mercado -->
+        <section id="mercado" class="scroll-mt-24">
+            <div class="mb-10 max-w-3xl">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">1. O Tamanho da Oportunidade</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    O Brasil possui um dos maiores mercados de EdTech (tecnologia educacional) do mundo. O público-alvo inicial é massivo, engajado e constantemente em busca de ferramentas que otimizem o tempo de estudo e garantam aprovação ou boas notas.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-center h-full">
+                    <h3 class="text-xl font-semibold mb-2 text-center">Público-Alvo Potencial (Brasil)</h3>
+                    <p class="text-sm text-slate-500 text-center mb-6">Dados baseados em inscrições do ENEM e matrículas no Ensino Superior (Inep/MEC).</p>
+                    <div class="chart-container max-w-sm">
+                        <canvas id="marketChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="bg-brand-light border-l-4 border-brand p-5 rounded-r-lg">
+                        <h4 class="font-bold text-brand-dark text-lg">~3.9 Milhões</h4>
+                        <p class="text-sm text-slate-700">Inscritos no ENEM anualmente. Público de altíssima ansiedade e demanda por materiais de revisão rápida.</p>
+                    </div>
+                    <div class="bg-slate-100 border-l-4 border-slate-400 p-5 rounded-r-lg">
+                        <h4 class="font-bold text-slate-800 text-lg">~9.4 Milhões</h4>
+                        <p class="text-sm text-slate-700">Matriculados no Ensino Superior. Destes, cursos de alta densidade teórica (Medicina, Direito, Engenharias) são os maiores consumidores de flashcards.</p>
+                    </div>
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-5 rounded-r-lg">
+                        <h4 class="font-bold text-amber-800 text-lg">A Dor do Usuário</h4>
+                        <p class="text-sm text-slate-700">O estudante moderno sente que "perde tempo" fazendo resumos passivos. Ele busca eficiência metodológica aliada à estética (o fenômeno do <i>Studygram</i> nas redes sociais).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção: Demanda e Validação -->
+        <section id="demanda" class="scroll-mt-24">
+            <div class="mb-10 max-w-3xl">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">2. Validação da Demanda: Por que Flashcards?</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    A ciência do aprendizado comprova que a <b>Prática de Lembrança (Active Recall)</b> e a <b>Repetição Espaçada</b> são os métodos mais eficazes. Sua plataforma une essa ciência com o forte apelo visual e tátil que o público jovem valoriza.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-12">
+                <!-- Card interativo de Persona -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-brand transition-colors cursor-pointer group" onclick="togglePersona('med')">
+                    <div class="text-3xl mb-3">🩺</div>
+                    <h3 class="font-bold text-lg mb-1 group-hover:text-brand transition-colors">Vestibulando / Estudante de Medicina</h3>
+                    <p class="text-sm text-slate-500 mb-3">Alta concorrência, volume massivo de decoreba (Anatomia, Biologia).</p>
+                    <div id="persona-med" class="hidden mt-4 pt-4 border-t border-slate-100 text-sm text-slate-700">
+                        <b>O que ele quer:</b> Layouts com identidade médica, kits prontos de anatomia, orgulho de exibir o material físico na mesa de estudos do Instagram.
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-brand transition-colors cursor-pointer group" onclick="togglePersona('dir')">
+                    <div class="text-3xl mb-3">⚖️</div>
+                    <h3 class="font-bold text-lg mb-1 group-hover:text-brand transition-colors">Estudante de Direito / Concurseiro</h3>
+                    <p class="text-sm text-slate-500 mb-3">Precisa memorizar leis secas, incisos e jurisprudências.</p>
+                    <div id="persona-dir" class="hidden mt-4 pt-4 border-t border-slate-100 text-sm text-slate-700">
+                        <b>O que ele quer:</b> Kits de Vade Mecum em flashcards. Divisão estrita por áreas (Penal, Civil). Assinatura mensal para receber atualizações de leis fisicamente.
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-brand transition-colors cursor-pointer group" onclick="togglePersona('enem')">
+                    <div class="text-3xl mb-3">🎒</div>
+                    <h3 class="font-bold text-lg mb-1 group-hover:text-brand transition-colors">Candidato ENEM Geral</h3>
+                    <p class="text-sm text-slate-500 mb-3">Estuda muitas matérias simultâneas, precisa de revisão rápida.</p>
+                    <div id="persona-enem" class="hidden mt-4 pt-4 border-t border-slate-100 text-sm text-slate-700">
+                        <b>O que ele quer:</b> Kits temáticos (ex: "Idade Média", "Fórmulas de Física"). Customização para criar cards das questões que ele mais erra nos simulados.
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 rounded-3xl p-8 text-white">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-2xl font-bold mb-4">A união do Físico com o Digital ("Phygital")</h3>
+                        <p class="text-slate-300 mb-4 text-sm md:text-base leading-relaxed">
+                            A maior inovação do seu sistema não é ser apenas digital. É permitir a <b>criação estética digital</b> e a <b>entrega física</b>. 
+                        </p>
+                        <ul class="space-y-2 text-slate-300 text-sm">
+                            <li class="flex items-center">✦ <span class="ml-2">O digital atende a velocidade e a repetição espaçada por algoritmo.</span></li>
+                            <li class="flex items-center">✦ <span class="ml-2">O físico atende a fadiga de tela, o aspecto tátil (memória motora) e o desejo de pertencimento (estética).</span></li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-xl">
+                        <h4 class="text-center font-semibold mb-4 text-sm text-slate-200">Eficácia Percebida vs. Engajamento (Estimativa de Mercado)</h4>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="methodChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção: Concorrentes -->
+        <section id="concorrencia" class="scroll-mt-24">
+            <div class="mb-10 max-w-3xl">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">3. Análise de Concorrentes</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    Mapeamos as principais ferramentas utilizadas hoje no Brasil. A análise revela um "Oceano Azul" claro: nenhuma grande plataforma une excelente UX/UI de criação com a opção de materialização física do produto de forma integrada.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-12 gap-8">
+                <!-- Controle do Gráfico Radar -->
+                <div class="md:col-span-4 space-y-4">
+                    <h3 class="font-bold text-lg border-b pb-2">Comparativo de Atributos</h3>
+                    
+                    <button onclick="updateRadar([0,1,2])" class="w-full text-left px-4 py-3 rounded-lg border border-brand bg-brand-light text-brand-dark font-medium transition-colors hover:bg-brand hover:text-white">
+                        Mostrar Todos
+                    </button>
+                    
+                    <div class="space-y-2 mt-4">
+                        <div class="p-3 rounded-lg bg-white border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between mb-1">
+                                <strong class="text-brand">Sua Plataforma</strong>
+                                <span class="h-3 w-3 rounded-full bg-brand"></span>
+                            </div>
+                            <p class="text-xs text-slate-500">Foco em estética, banco de imagens nichado e integração físico/digital.</p>
+                        </div>
+                        
+                        <div class="p-3 rounded-lg bg-white border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between mb-1">
+                                <strong class="text-slate-700">Quizlet / Brainscape</strong>
+                                <span class="h-3 w-3 rounded-full bg-slate-400"></span>
+                            </div>
+                            <p class="text-xs text-slate-500">Gigantes digitais. Boa UX, porém sem apelo físico ou personalização estética profunda focada no Brasil.</p>
+                        </div>
+
+                        <div class="p-3 rounded-lg bg-white border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between mb-1">
+                                <strong class="text-amber-600">Anki</strong>
+                                <span class="h-3 w-3 rounded-full bg-amber-400"></span>
+                            </div>
+                            <p class="text-xs text-slate-500">O melhor algoritmo grátis, mas com UI/UX extremamente complexa e datada. Afasta usuários menos técnicos.</p>
+                        </div>
+                        
+                        <div class="p-3 rounded-lg bg-white border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between mb-1">
+                                <strong class="text-purple-600">Lojinhas de Instagram</strong>
+                                <span class="h-3 w-3 rounded-full bg-purple-400"></span>
+                            </div>
+                            <p class="text-xs text-slate-500">Vendem flashcards físicos bonitos, mas não possuem plataforma para o usuário criar os seus próprios.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico Radar -->
+                <div class="md:col-span-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="chart-container h-[400px]">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção: Monetização -->
+        <section id="monetizacao" class="scroll-mt-24">
+            <div class="mb-10 max-w-3xl">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">4. Modelo de Negócio e Monetização</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    Com base nas suas diretrizes, estruturamos um modelo de receitas múltiplas (Múltiplos <i>Streams</i> de Receita). Isso garante resiliência financeira, misturando receita recorrente (SaaS) com e-commerce.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Tier 1 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-slate-400"></div>
+                    <h3 class="text-xl font-bold mb-2">Plano Digital (Freemium/Pro)</h3>
+                    <p class="text-sm text-slate-500 mb-4">Assinatura Mensal/Anual</p>
+                    <ul class="text-sm space-y-3 mb-6 text-slate-700">
+                        <li>✓ Acesso ao criador de layouts avançado.</li>
+                        <li>✓ Banco de imagens ilimitado do nicho.</li>
+                        <li>✓ Algoritmo de repetição espaçada digital.</li>
+                        <li>✓ Compartilhamento de decks (digital).</li>
+                    </ul>
+                    <div class="mt-auto pt-4 border-t border-slate-100">
+                        <span class="text-xs font-semibold text-slate-400 uppercase">Receita Recorrente Previsível</span>
+                    </div>
+                </div>
+
+                <!-- Tier 2 -->
+                <div class="bg-brand-light rounded-2xl p-6 border-2 border-brand shadow-md relative overflow-hidden transform md:-translate-y-4">
+                    <div class="absolute top-0 right-0 bg-brand text-white text-xs font-bold px-3 py-1 rounded-bl-lg">MAIOR VALOR</div>
+                    <h3 class="text-xl font-bold text-brand-dark mb-2">Clube do Flashcard (Físico)</h3>
+                    <p class="text-sm text-brand-dark opacity-80 mb-4">Assinatura Mensal Física</p>
+                    <ul class="text-sm space-y-3 mb-6 text-slate-800">
+                        <li>✓ Benefícios do Plano Digital.</li>
+                        <li>✓ <b>Recebimento mensal em casa:</b> Kits impressos em alta qualidade baseados na área escolhida (Ex: Kit Fisiologia do mês).</li>
+                        <li>✓ Caixas organizadoras colecionáveis.</li>
+                        <li>✓ Acesso a kits exclusivos de curadoria.</li>
+                    </ul>
+                    <div class="mt-auto pt-4 border-t border-teal-200">
+                        <span class="text-xs font-semibold text-brand-dark uppercase">Ticket Médio Alto + Recorrência</span>
+                    </div>
+                </div>
+
+                <!-- Tier 3 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-amber-400"></div>
+                    <h3 class="text-xl font-bold mb-2">E-commerce / Avulso</h3>
+                    <p class="text-sm text-slate-500 mb-4">Venda Unitária (Pay-per-print)</p>
+                    <ul class="text-sm space-y-3 mb-6 text-slate-700">
+                        <li>✓ Impressão dos cards criados pelo próprio usuário.</li>
+                        <li>✓ Venda de "Kits Temáticos" avulsos da plataforma (sem assinatura).</li>
+                        <li>✓ Cobrança do valor do kit + frete.</li>
+                        <li>✓ Presentes para estudantes.</li>
+                    </ul>
+                    <div class="mt-auto pt-4 border-t border-slate-100">
+                        <span class="text-xs font-semibold text-slate-400 uppercase">Geração de Caixa / Upsell</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Conclusão -->
+        <section class="bg-slate-100 rounded-3xl p-8 border border-slate-200 text-center">
+            <h2 class="text-2xl font-bold text-slate-900 mb-4">Veredito da Viabilidade: <span class="text-green-600">ALTA</span></h2>
+            <p class="text-slate-700 max-w-2xl mx-auto mb-6">
+                A proposta resolve um problema real (ineficiência no estudo) unindo-a a um desejo forte do consumidor (estética e pertencimento). O modelo híbrido (Phygital) cria uma barreira de entrada significativa para os concorrentes puramente digitais e resolve a falta de escala das pequenas gráficas locais.
+            </p>
+            <div class="inline-flex items-center justify-center space-x-2 text-sm text-slate-500">
+                <span>Próximo passo recomendado:</span>
+                <strong class="text-brand-dark">Desenvolvimento de MVP (Produto Mínimo Viável) Focado em 1 Nicho (ex: Medicina).</strong>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center text-sm">
+        <p>Desenvolvido para análise de viabilidade de negócios. Dados de mercado utilizados como referência simulada de tendências.</p>
+    </footer>
+
+    <!-- Lógica de Interatividade e Gráficos -->
+    <script>
+        // --- Interatividade dos Cards de Persona ---
+        function togglePersona(id) {
+            const el = document.getElementById('persona-' + id);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                el.classList.add('fade-in');
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+
+        // --- Configuração Global do Chart.js ---
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#64748b'; // text-slate-500
+        Chart.defaults.scale.grid.color = '#e2e8f0'; // border-slate-200
+
+        // 1. Gráfico de Mercado (Doughnut)
+        const ctxMarket = document.getElementById('marketChart').getContext('2d');
+        new Chart(ctxMarket, {
+            type: 'doughnut',
+            data: {
+                labels: ['Universitários', 'Inscritos ENEM'],
+                datasets: [{
+                    data: [9.4, 3.9],
+                    backgroundColor: ['#0d9488', '#f1f5f9'],
+                    hoverBackgroundColor: ['#0f766e', '#e2e8f0'],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.parsed + ' Milhões';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 2. Gráfico de Métodos (Bar)
+        const ctxMethod = document.getElementById('methodChart').getContext('2d');
+        new Chart(ctxMethod, {
+            type: 'bar',
+            data: {
+                labels: ['Leitura Passiva', 'Resumos Texto', 'Flashcards (Digital)', 'Flashcards (Phygital)'],
+                datasets: [
+                    {
+                        label: 'Eficácia Retenção (%)',
+                        data: [20, 35, 85, 90],
+                        backgroundColor: '#64748b',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Engajamento/Motivação (%)',
+                        data: [30, 40, 60, 95], // O Phygital ganha no engajamento por causa da estética
+                        backgroundColor: '#0d9488',
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, max: 100, display: false },
+                    x: { grid: { display: false }, ticks: { color: '#cbd5e1', font:{size: 10} } } // text-slate-300
+                },
+                plugins: {
+                    legend: { position: 'top', labels: { color: '#cbd5e1', usePointStyle: true, boxWidth: 8 } }
+                }
+            }
+        });
+
+        // 3. Gráfico de Concorrentes (Radar)
+        const ctxRadar = document.getElementById('radarChart').getContext('2d');
+        
+        // Dados dos concorrentes
+        const radarDataSets = [
+            {
+                label: 'Sua Plataforma (Proposta)',
+                data: [9, 10, 8, 9, 10], // UX, Customização, Algoritmo, Foco Local, Produto Físico
+                backgroundColor: 'rgba(13, 148, 136, 0.2)', // Brand transparent
+                borderColor: '#0d9488',
+                pointBackgroundColor: '#0d9488',
+                borderWidth: 2
+            },
+            {
+                label: 'Quizlet',
+                data: [8, 4, 7, 5, 1], // Boa UX, pouca custom estetica, sem fisico
+                backgroundColor: 'rgba(148, 163, 184, 0.2)',
+                borderColor: '#94a3b8',
+                pointBackgroundColor: '#94a3b8',
+                borderWidth: 2
+            },
+            {
+                label: 'Anki',
+                data: [2, 7, 10, 2, 0], // UX ruim, customização via codigo, otimo algoritmo, zero fisico
+                backgroundColor: 'rgba(245, 158, 11, 0.2)',
+                borderColor: '#f59e0b',
+                pointBackgroundColor: '#f59e0b',
+                borderWidth: 2
+            },
+             {
+                label: 'Lojas Instagram',
+                data: [4, 2, 0, 8, 9], // Sem app, sem algoritmo, bom produto fisico local
+                backgroundColor: 'rgba(168, 85, 247, 0.2)',
+                borderColor: '#a855f7',
+                pointBackgroundColor: '#a855f7',
+                borderWidth: 2
+            }
+        ];
+
+        const radarChart = new Chart(ctxRadar, {
+            type: 'radar',
+            data: {
+                labels: ['Design UI/UX', 'Customização Estética', 'Algoritmo de Estudo', 'Nicho Brasileiro', 'Integração Produto Físico'],
+                datasets: [radarDataSets[0], radarDataSets[1], radarDataSets[2], radarDataSets[3]]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(0,0,0,0.05)' },
+                        grid: { color: 'rgba(0,0,0,0.05)' },
+                        pointLabels: { font: { size: 11, weight: 'bold' }, color: '#475569' },
+                        ticks: { display: false, min: 0, max: 10 }
+                    }
+                },
+                plugins: {
+                    legend: { position: 'bottom', labels: { usePointStyle: true, padding: 15 } }
+                }
+            }
+        });
+
+        // Função para filtrar o gráfico de radar dinamicamente (para o botão "Mostrar Todos")
+        // Como o gráfico já carrega todos por padrão, podemos fazer um toggle simples se necessário,
+        // mas aqui a função recarrega o estado inicial para demonstração de interatividade.
+        function updateRadar(indices) {
+            radarChart.data.datasets = radarDataSets; // Restaura todos
+            radarChart.update();
+        }
+
+    </script>
+</body>
+</html>
